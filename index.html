@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bækkenbund 5 min</title>
+<meta name="claude:search" content="En guidet træningstimer til et dagligt 5-minutters bækkenbundsprogram med en morgen- og en aftenrutine. Man trykker start og følger en stor nedtællingsring, der skifter farve mellem knib og afslapning, med lyd og vibration ved hvert skift. Ligner en intervaltimer eller en vejrtrækningsapp.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Bækkenbund">
+<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0f1615" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:700;font-display:swap;src:url(fonts/inter-tight-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#eef2f1,#0f1615);--panel:light-dark(#fff,#18211f);--ink:light-dark(#121816,#eef3f1);--mute:light-dark(#5b6763,#93a19c);--sq:#e8513a;--rl:#1f9e8a;--line:light-dark(#d6dfdc,#26312e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:focus-visible{outline:3px solid var(--rl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:30px;line-height:1.05;margin:0}
+.inst{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px;font-size:14px}
+.inst[hidden],.inst [hidden]{display:none}
+.inst span{flex:1}
+.inst button{padding:0 14px;background:transparent;color:var(--mute)}
+#instgo{background:var(--ink);color:var(--bg);font-weight:500}
+.streak{color:var(--mute);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);padding:6px;border-radius:18px;border:1px solid var(--line)}
+.tabs button{background:transparent;color:var(--mute);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<main>
+<div id="inst" class="inst" hidden><span id="insttxt">Læg appen på din hjemmeskærm, så virker den også uden net.</span><button id="instgo" hidden>Installer</button><button id="instx" aria-label="Skjul">✕</button></div>
+<header><h1>Bækkenbund</h1><span class="streak" id="streak"></span></header>
+<div class="tabs" role="group" aria-label="Vælg program">
+<button id="t-am" aria-pressed="true">Morgen · styrke</button>
+<button id="t-pm" aria-pressed="false">Aften · afspænding</button>
+</div>
+
+<style>
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:20px 16px 22px;display:grid;justify-items:center;gap:10px;text-align:center}
+.ring{position:relative;width:min(78vw,320px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+#trk{stroke:var(--line)}
+#arc{stroke:var(--rl);stroke-linecap:round;transition:stroke .3s}
+.mid{position:absolute;inset:0;display:grid;place-content:center;gap:2px}
+.big{font-size:84px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#ph{font-size:22px;font-weight:700;font-family:"Inter Tight",sans-serif}
+#hint{color:var(--mute);max-width:34ch;min-height:3em;margin:0}
+#rep{font-size:14px;color:var(--mute)}
+.bar{width:100%;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+#prog{height:100%;width:0;background:var(--ink);transition:width .3s}
+.meta{display:flex;justify-content:space-between;width:100%;font-size:14px;color:var(--mute)}
+.ctl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;width:100%}
+#go{background:var(--sq);color:#fff;font-weight:700;font-size:18px}
+.ctl .s{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.opts{display:flex;gap:18px;justify-content:center;font-size:14px;color:var(--mute)}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--rl)}
+.opts{flex-wrap:wrap;gap:6px 18px}
+.opts select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:40px}
+</style>
+<section class="stage">
+<div class="ring">
+<svg viewBox="0 0 120 120"><circle id="trk" cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52"/></svg>
+<div class="mid"><div class="big" id="sec">0</div><div id="ph" aria-live="polite">Klar</div><div id="rep"></div></div>
+</div>
+<p id="hint">Tryk start. Find en rolig stilling, og træk vejret normalt.</p>
+<div class="bar"><div id="prog"></div></div>
+<div class="meta"><span id="next">&nbsp;</span><span id="left"></span></div>
+<div class="ctl">
+<button class="s" id="rs" aria-label="Start forfra">Forfra</button>
+<button id="go">Start</button>
+<button class="s" id="sk" aria-label="Spring over">Næste</button>
+</div>
+<div class="opts">
+<label><input type="checkbox" id="snd" checked> Lyd</label>
+<label><input type="checkbox" id="vib" checked> Vibration</label>
+<label><input type="checkbox" id="tts" checked> Stemme</label>
+<label>Stemme: <select id="voi" aria-label="Stemme"></select></label>
+<label>Lyd: <select id="thm" aria-label="Lydtype"><option value="klokke">Klokke</option><option value="marimba">Marimba</option><option value="trae">Træklods</option></select></label>
+</div>
+<p id="vnote" hidden style="margin:0;font-size:14px;color:var(--mute)">Ingen dansk stemme fundet på telefonen. Du kan hente en i telefonens indstillinger under oplæsning (tekst til tale).</p>
+</section>
+
+<style>
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px}
+.plan h2{font-size:18px;margin:0 0 8px}
+.plan ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.plan li span{color:var(--mute);font-size:14px;display:block}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="plan"><h2 id="ptitle"></h2><ol id="plist"></ol>
+<div class="legend"><span><i style="background:var(--sq)"></i>Knib</span><span><i style="background:var(--rl)"></i>Slap af / åbn</span></div>
+</section>
+</main>
+
+<script>
+{
+const S='sq',R='rl';
+const P={
+am:{name:'Morgen · styrke og udholdenhed',parts:[
+ ['Lange knib','8 × hold 10 sek, slap 10 sek'],
+ ['Trapper','3 × op 30–60–100 %, ned igen, 3 sek pr. trin'],
+ ['Korte knib','2 × 15 hurtige knib, slip med det samme']],
+ build(){const a=[];
+  for(let i=1;i<=8;i++){a.push({p:'Knib',t:10,c:S,h:'Fuld kraft. Mave, baller og lår afslappede.',r:`Langt knib ${i}/8`});a.push({p:'Slap af',t:10,c:R,h:'Slip helt. Lad bækkenbunden falde til ro.',r:`Langt knib ${i}/8`});}
+  for(let i=1;i<=3;i++){
+   [['30 %','Første trin – let løft.','Spænd let'],['60 %','Andet trin – lidt mere.','Mere'],['100 %','Fuld kraft.','Fuld kraft'],['60 %','Slip et trin ned.','Ned'],['30 %','Et trin mere ned.','Ned']].forEach(([p,h,s])=>a.push({p,t:3,c:S,h,s,r:`Trappe ${i}/3`}));
+   a.push({p:'Slap af',t:6,c:R,h:'Helt afslappet.',r:`Trappe ${i}/3`});}
+  for(let i=1;i<=2;i++){a.push({p:'Korte knib',t:15,c:S,s:'Korte knib',h:'Knib hårdt og slip med det samme – ét pr. bip.',r:`Sæt ${i}/2`,tick:1});if(i<2)a.push({p:'Pause',t:10,c:R,h:'Slap af før næste sæt.',r:`Sæt ${i}/2`});}
+  return a;}},
+pm:{name:'Aften · afspænding og kontrol',parts:[
+ ['Omvendte knib','10 × åbn blidt 5 sek, hvil 5 sek'],
+ ['Lang udholdenhed','3 × hold 50 % i 40 sek, pause 10 sek'],
+ ['Total afspænding','1 minut med dybe vejrtrækninger']],
+ build(){const a=[];
+  for(let i=1;i<=10;i++){a.push({p:'Åbn',t:5,c:R,s:'Åbn',h:'Træk vejret dybt ned i maven, og lad bækkenbunden synke og åbne sig.',r:`Omvendt knib ${i}/10`});a.push({p:'Hvil',t:5,c:R,s:'Hvil',h:'Neutral. Træk vejret roligt.',r:`Omvendt knib ${i}/10`});}
+  for(let i=1;i<=3;i++){a.push({p:'Hold 50 %',t:40,c:S,s:'Spænd halvt',h:'Moderat knib. Fortsæt med at trække vejret roligt.',r:`Udholdenhed ${i}/3`});a.push({p:'Pause',t:10,c:R,h:'Slip helt.',r:`Udholdenhed ${i}/3`});}
+  a.push({p:'Afspænding',t:60,c:R,s:'Slap helt af',h:'Lig på ryggen, dybe vejrtrækninger, slip alt.',r:'Sidste minut'});
+  return a;}}};
+
+const $=id=>document.getElementById(id);
+const C=2*Math.PI*52;$('arc').style.strokeDasharray=C;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let key=store.get('bb-prog','am'),seq=[],idx=0,rem=0,run=false,timer=null,actx=null,lock=null;
+
+function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function total(){return seq.reduce((n,x)=>n+x.t,0)}
+function done(){return seq.slice(0,idx).reduce((n,x)=>n+x.t,0)+(seq[idx]?seq[idx].t-rem:0)}
+
+// Lydmotor: syntetiserede klokke-, marimba- og træklods-lyde
+const ac=()=>{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx};
+function note(f,at,dur,vol,kind){
+ const a=ac(),t=a.currentTime+at,out=a.createGain(),lp=a.createBiquadFilter();
+ lp.type='lowpass';lp.frequency.value=kind==='wood'?3200:6000;out.connect(lp);lp.connect(a.destination);
+ out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vol,t+.008);out.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ const parts=kind==='bell'?[[1,1],[2.01,.35],[3.02,.15],[4.2,.06]]:kind==='mar'?[[1,1],[4,.12],[10,.03]]:[[1,1],[2.7,.4]];
+ parts.forEach(([m,g])=>{const o=a.createOscillator(),og=a.createGain();o.type=kind==='mar'?'triangle':'sine';o.frequency.value=f*m;og.gain.value=g;o.connect(og);og.connect(out);o.start(t);o.stop(t+dur+.05)});}
+const THEMES={
+ klokke:{k:'bell',in:[[784,0],[1175,.13]],out:[[1175,0],[784,.15]],tick:[[1568,0]],count:[[1047,0]],done:[[523,0],[659,.15],[784,.3],[1047,.45],[1568,.6]],len:1.4,td:.25},
+ marimba:{k:'mar',in:[[523,0],[784,.11]],out:[[659,0],[440,.13]],tick:[[880,0]],count:[[659,0]],done:[[392,0],[523,.12],[659,.24],[784,.36],[1047,.5]],len:.7,td:.18},
+ trae:{k:'wood',in:[[900,0],[1350,.09]],out:[[1100,0],[750,.1]],tick:[[1800,0]],count:[[1200,0]],done:[[700,0],[900,.1],[1200,.2],[1600,.3]],len:.18,td:.07}};
+// Stemme: telefonens indbyggede talesyntese, dansk kvindestemme hvis muligt
+const SS=window.speechSynthesis;let voices=[];
+const FEM=/female|kvinde|sara|helle|naja|nanna|mette|camilla|christel|ida|freja|google dansk|da-dk-x-(kfm|nmm|sfp)|da-dk-language/i;
+function loadVoices(){const sel=$('voi');
+ if(!SS){sel.innerHTML='<option value="">Ikke understøttet her</option>';$('vnote').hidden=false;return}
+ voices=SS.getVoices().filter(v=>/^da/i.test(v.lang));const saved=store.get('bb-voi','');
+ if(!voices.length){sel.innerHTML='<option value="">Ingen dansk stemme fundet</option>';$('vnote').hidden=false;return}
+ $('vnote').hidden=true;
+ voices.sort((a,b)=>FEM.test(b.name)-FEM.test(a.name));
+ sel.innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&"]/g,'')}</option>`).join('');
+ const j=voices.findIndex(v=>v.name===saved);sel.value=j>=0?j:0}
+function speak(t,now){
+ if(!$('tts').checked||!SS)return;
+ try{if(SS.speaking||SS.pending)SS.cancel();if(!voices.length)loadVoices();
+  const u=new SpeechSynthesisUtterance(t),v=voices[+$('voi').value];if(v)u.voice=v;u.lang='da-DK';u.rate=1;u.pitch=1.15;u.volume=1;
+  const go=()=>{SS.resume();SS.speak(u)};now||!$('snd').checked?go():setTimeout(go,250)}catch{}}
+function sfx(n){
+ if(!$('snd').checked)return;
+ try{const th=THEMES[$('thm').value]||THEMES.klokke,short=n==='tick'||n==='count',dur=short?th.td:th.len,vol=n==='tick'?.18:n==='count'?.14:.3;
+  th[n].forEach(([f,at])=>note(f,at,dur,vol,th.k))}catch{}}
+function buzz(p){if($('vib').checked&&navigator.vibrate)try{navigator.vibrate(p)}catch{}}
+
+function draw(){
+ const x=seq[idx];
+ if(!x){$('sec').textContent='✓';$('ph').textContent='Færdig';$('rep').textContent='';$('hint').textContent='Godt gået. Vi ses i morgen.';$('arc').style.strokeDashoffset=0;$('arc').style.stroke='var(--rl)';$('prog').style.width='100%';$('next').innerHTML='&nbsp;';$('left').textContent='';return}
+ $('sec').textContent=Math.ceil(rem);$('ph').textContent=x.p;$('rep').textContent=x.r;$('hint').textContent=x.h;
+ $('arc').style.stroke=`var(--${x.c})`;$('arc').style.strokeDashoffset=C*(1-rem/x.t);
+ $('prog').style.width=(done()/total()*100)+'%';
+ const n=seq[idx+1];$('next').textContent=n?'Næste: '+n.p:'Sidste øvelse';$('left').textContent=fmt(total()-done())+' tilbage';}
+
+function enter(i){idx=i;const x=seq[idx];if(!x){finish();return}rem=x.t;
+ if(x.c===S){sfx('in');buzz(200)}else{sfx('out');buzz([60,60,60])}speak(x.s||(x.c===S?'Spænd':'Slap af'),idx===0);draw()}
+
+function finish(){stop();sfx('done');speak('Færdig. Godt gået.');buzz([200,100,200]);
+ const t=new Date(),d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),log=store.get('bb-log',{});(log[d]=log[d]||[]).includes(key)||log[d].push(key);store.set('bb-log',log);streak();draw();$('go').textContent='Start igen'}
+
+let last=0;
+function tick(){const now=performance.now(),dt=(now-last)/1000;last=now;const x=seq[idx];if(!x)return;
+ const before=Math.ceil(rem);rem-=dt;const after=Math.ceil(rem);
+ if(x.tick&&after!==before&&rem>0){sfx('tick');buzz(40)}
+ else if(!x.tick&&after!==before&&after<=3&&after>0&&x.t>5)sfx('count');
+ if(rem<=0)enter(idx+1);else draw()}
+
+async function start(){if(!seq[idx]){reset()}run=true;$('go').textContent='Pause';last=performance.now();
+ if(idx===0&&rem===seq[0].t)enter(0);timer=setInterval(tick,100);
+ try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+function stop(){try{SS&&SS.cancel()}catch{};run=false;clearInterval(timer);$('go').textContent='Fortsæt';try{lock?.release();lock=null}catch{}}
+function reset(){stop();seq=P[key].build();idx=0;rem=seq[0].t;$('go').textContent='Start';draw();$('sec').textContent=fmt(total());$('ph').textContent='Klar';$('rep').textContent=P[key].name.split(' · ')[0];$('hint').textContent='Tryk start. Find en rolig stilling, og træk vejret normalt.';$('arc').style.strokeDashoffset=C;$('prog').style.width='0'}
+
+function pick(k){key=k;store.set('bb-prog',k);$('t-am').setAttribute('aria-pressed',k==='am');$('t-pm').setAttribute('aria-pressed',k==='pm');
+ $('ptitle').textContent=P[k].name;$('plist').innerHTML=P[k].parts.map(([a,b])=>`<li>${a}<span>${b}</span></li>`).join('');reset()}
+
+function streak(){const log=store.get('bb-log',{});let n=0,d=new Date();
+ const k=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
+ if(!log[k(d)])d.setDate(d.getDate()-1);
+ while(log[k(d)]){n++;d.setDate(d.getDate()-1)}
+ $('streak').textContent=n?`${n} ${n===1?'dag':'dage'} i træk`:''}
+
+$('go').onclick=()=>{try{ac()}catch{};run?stop():start()};
+$('thm').value=store.get('bb-thm','klokke');
+loadVoices();if(SS){SS.onvoiceschanged=loadVoices;setTimeout(loadVoices,1500)}
+$('tts').checked=store.get('bb-tts',true);$('tts').onchange=()=>{store.set('bb-tts',$('tts').checked);speak('Spænd')};
+$('voi').onchange=()=>{const v=voices[+$('voi').value];if(v)store.set('bb-voi',v.name);speak('Spænd. Slap af.')};
+$('thm').onchange=()=>{store.set('bb-thm',$('thm').value);sfx('in')};
+$('rs').onclick=reset;
+$('sk').onclick=()=>{if(!seq[idx])return;enter(idx+1);if(!run)draw()};
+$('t-am').onclick=()=>pick('am');$('t-pm').onclick=()=>pick('pm');
+document.addEventListener('visibilitychange',async()=>{if(run&&document.visibilityState==='visible')try{lock=await navigator.wakeLock?.request('screen')}catch{}});
+{const q=new URLSearchParams(location.search).get('p');if(P[q])key=q}
+pick(key);streak();
+
+// Installation som app og offline-brug
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+{let ev=null;const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const show=()=>{if(!app&&!store.get('bb-inst',false))$('inst').hidden=false};
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('instgo').hidden=false;show()});
+ window.addEventListener('appinstalled',()=>{$('inst').hidden=true});
+ $('instgo').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('inst').hidden=true};
+ $('instx').onclick=()=>{store.set('bb-inst',true);$('inst').hidden=true};
+ if(/iPhone|iPad/.test(navigator.userAgent)){$('insttxt').textContent='Læg appen på hjemmeskærmen: tryk på Del og vælg “Føj til hjemmeskærm”.';show()}}
+}
+</script>
+</body>
+</html>

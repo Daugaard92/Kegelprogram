@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Bækkenbund 5 min",
+  "short_name": "Bækkenbund",
+  "description": "Dagligt 5-minutters bækkenbundsprogram, morgen og aften.",
+  "lang": "da",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1615",
+  "theme_color": "#0f1615",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Morgen · styrke", "short_name": "Morgen", "url": "./?p=am", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Aften · afspænding", "short_name": "Aften", "url": "./?p=pm", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
